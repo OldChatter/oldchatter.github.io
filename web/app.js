@@ -297,43 +297,17 @@ function renderContacts() {
   }
 }
 
-// ---------- text and smileys (the other apps send HTML: <img data-s="N"> is smiley number N)
-let smileCodes = [], smileLookup = [];
-fetch('smiles.json').then((r) => r.json()).then(async (codes) => {
-  smileCodes = codes;
-  const alias = await fetch('smiles_alias.json').then((r) => r.json()).catch(() => ({}));
-  smileLookup = [...codes.map((c, i) => [c, i]), ...Object.entries(alias)].sort((a, b) => b[0].length - a[0].length);
-}).catch(() => { /* without the pack the text still works */ });
-
+// ---------- text (the old picture smileys are gone: only real emoji become pictures)
 const plain = (s) => s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
-// text typed here -> the HTML the other apps expect (smiley codes become <img data-s=N>)
-function toWire(t) {
-  let out = '';
-  for (let i = 0; i < t.length;) {
-    const hit = smileLookup.find(([k]) => t.startsWith(k, i));
-    if (hit) { out += `<img data-s="${hit[1]}">`; i += hit[0].length; continue; }
-    const ch = t[i++];
-    out += ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch;
-  }
-  return out;
-}
+// text typed here -> the HTML the other apps expect
+function toWire(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 // HTML from the server -> text and smiley images appended to a node (a message of only smileys shows them big)
 function rich(node, html) {
   html = html || '';
-  const only = !plain(html).trim() && html.includes('data-s=');
   const soloE = EMO.solo(plain(html));   // one emoji and nothing else: three times bigger
-  const add = (text) => EMO.nodes(text).forEach((n) => { if (soloE && n.nodeName === 'IMG') n.classList.add('big'); node.append(n); });   // Unicode emoji become the animated pictures
-  const re = /<img[^>]*data-s="(\d+)"[^>]*>/g;
-  let pos = 0, m;
-  while ((m = re.exec(html))) {
-    if (m.index > pos) add(plain(html.slice(pos, m.index)));
-    const i = +m[1];
-    if (i >= 0 && i < smileCodes.length) { const img = el('img', 'sm' + (only ? ' big' : '')); img.src = `smiles/s${i}.webp`; img.alt = smileCodes[i]; node.append(img); }
-    pos = re.lastIndex;
-  }
-  if (pos < html.length) add(plain(html.slice(pos)));
+  EMO.nodes(plain(html.replace(/<img[^>]*data-s="\d+"[^>]*>/g, ''))).forEach((n) => { if (soloE && n.nodeName === 'IMG') n.classList.add('big'); node.append(n); });   // Unicode emoji become the animated pictures
 }
 
 // the emoji picker under the message box (the animated Noto emoji, in categories). An emoji that has skin tones asks for one the
