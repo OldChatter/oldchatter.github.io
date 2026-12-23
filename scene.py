@@ -109,7 +109,7 @@ def mic(loc,rot,s=1):
         obj('band',v,f,m,h,smooth=50)
     band(cz-.004,.0062,.0034,chrome); band(cz-.004,.0026,.0042,mat('red',(.42,.012,.01),.25,coat=1)); band(cz-.036,.0045,.003,chrome); band(cz+.026,.0022,.0026,chrome)
     # the cable
-    tube('cable',[(math.sin(t*4)*.03*t,.055+.42*t,.0042) for t in[i/60 for i in range(61)]],.0036,black,e)
+    tube('cable',[(-.62*t**1.6-.02*math.sin(t*9)*t,.05+.09*math.sin(t*2.6)+.05*t,.003) for t in[i/90 for i in range(91)]],.0026,black,e)
 
 def phones(loc,rot):
     e=empty(loc,rot); r=.078
@@ -173,6 +173,7 @@ def desk():
     if NIGHT:
         world((.010,.022,.05),1.0); rain()
         area((-1.0,-.9,.95),(-.1,0,.05),.3,22,(1,.6,.28)); area((.9,.42,.8),(.1,-.1,.05),.6,5,(.35,.6,1),.8); area((-.55,.42,.75),(-.07,-.05,.25),.25,3.5,(.45,.7,1),.6)
+        area((-.62,-1.15,.62),(-.05,0,.24),.34,7,(1,.72,.45),.8); area((.75,-.9,.5),(-.05,0,.24),.16,3.5,(.5,.72,1),.9)
         S.view_settings.exposure=.3
     else:
         w=world((1,1,1),.13); n=w.node_tree.nodes; s=n.new('ShaderNodeTexSky'); s.sky_type='NISHITA'; s.sun_elevation=math.radians(34); s.sun_rotation=math.radians(-62); s.sun_intensity=.55; s.sun_size=math.radians(1.6); s.altitude=60; s.dust_density=.5; s.ozone_density=2.2; S.view_settings.exposure=.45
@@ -224,7 +225,7 @@ def bg():
     r=.0158; pr=rnd([(0,0),(r,0),(r,.0075),(r*.8,.0075),(r*.74,.0062),(r*.5,.0062),(r*.44,.0072),(0,.0072)],.0012); iv=mat('iv',(.78,.71,.56),.22,coat=1,bump=(90,.05)); eb=mat('eb',(.02,.012,.01),.22,coat=1)
     for a,n,lt,s in((0,5,1,1),(4,3,0,1),(6,5,0,1),(11,2,1,1),(0,5,0,-1),(4,3,1,-1),(6,5,1,-1),(11,2,0,-1)):
         for k in range(n): o=lathe('ch',pr,iv if lt else eb,None,(X(a)+R(-.0008,.0008),s*(Hh/2-r-.001-k*r*2.03),.0072),n=80); o.rotation_euler[2]=R(0,6)
-    die((.085,.012,.0148),(0,0,24),6); die((.118,-.012,.0148),(0,0,-38),5); camera((-.13,-.66,.44),(.0,-.012,0),56,.74,5)
+    die((.085,.012,.0148),(0,0,24),6); die((.118,-.012,.0148),(0,0,-38),5); camera((-.13,-.66,.44),(.012,-.012,0),49,.74,5)
 def webcam():
     world((.02,.035,.06),1); area((-.35,-.3,.35),(0,0,.03),.25,2.2,(1,.75,.5)); area((.4,-.05,.25),(0,0,.03),.2,1.6,(.45,.7,1),.4); area((0,.25,.3),(0,0,.03),.3,1.2,(1,.9,.8)); area((-.05,-.6,.12),(0,0,.03),.12,.5,(1,1,1),.25)
     body=mat('sh',(.75,.74,.71),.3,coat=.7); box('bezel',(0,.012,-.052),(1.2,.022,.1),mat('mon',(.02,.021,.023),.35),bev=.004)

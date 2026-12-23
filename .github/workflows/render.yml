@@ -16,13 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: night, scene: desk, mode: night, w: 960, h: 540, spp: 128 }
-          - { name: day, scene: desk, mode: day, w: 960, h: 540, spp: 128 }
-          - { name: day_m, scene: desk, mode: day, w: 430, h: 900, spp: 96 }
-          - { name: night_m, scene: desk, mode: night, w: 430, h: 900, spp: 96 }
-          - { name: ludo, scene: ludo, mode: day, w: 800, h: 560, spp: 96 }
-          - { name: bg, scene: bg, mode: day, w: 800, h: 560, spp: 96 }
-          - { name: webcam, scene: webcam, mode: night, w: 800, h: 450, spp: 96 }
+          - { name: night, scene: desk, mode: night, w: 2560, h: 1440, spp: 256 }
+          - { name: day, scene: desk, mode: day, w: 2560, h: 1440, spp: 256 }
+          - { name: day_m, scene: desk, mode: day, w: 900, h: 1900, spp: 200 }
+          - { name: night_m, scene: desk, mode: night, w: 900, h: 1900, spp: 200 }
+          - { name: ludo, scene: ludo, mode: day, w: 1400, h: 980, spp: 200 }
+          - { name: bg, scene: bg, mode: day, w: 1400, h: 980, spp: 200 }
+          - { name: webcam, scene: webcam, mode: night, w: 1200, h: 675, spp: 200 }
     env: { SCENE: "${{ matrix.scene }}", MODE: "${{ matrix.mode }}", W: "${{ matrix.w }}", H: "${{ matrix.h }}", SPP: "${{ matrix.spp }}", NAME: "${{ matrix.name }}" }
     steps:
       - uses: actions/checkout@v4
