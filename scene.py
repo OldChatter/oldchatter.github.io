@@ -131,7 +131,7 @@ def mug(loc,rot,c):
     o=tube('ear',[(.038+.027*math.sin(a)**.8 if math.sin(a)>0 else .038,0,.05+.028*math.cos(a)) for a in[pi*i/40 for i in range(41)]],.0055,g,e)
 
 def city():
-    gz=-28; fac=[mat('f%d'%i,c,.85) for i,c in enumerate([(.55,.4,.3),(.62,.55,.45),(.45,.2,.14),(.5,.5,.5),(.66,.6,.52),(.3,.32,.36)])]
+    gz=-28; fac=[mat('f%d'%i,c,.85) for i,c in enumerate([(.72,.36,.2),(.8,.62,.36),(.55,.15,.09),(.75,.72,.66),(.8,.48,.4),(.25,.42,.5)])]
     if NIGHT: win=[mat('w%d'%i,c,.5,emit=s) for i,(c,s) in enumerate([((1,.55,.2),7),((1,.68,.36),5),((1,.42,.12),10),((.75,.87,1),5),((.3,.75,.8),6),((1,.12,.08),9)])]
     else: win=[mat('w0',(.05,.08,.11),.08,coat=1)]
     for m in win: m.cycles.emission_sampling='NONE'
@@ -162,23 +162,23 @@ def rain():
             for i in range(nu): f.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
         f.append(tuple(range(nu-1,-1,-1))); o=obj('d',v,f,g,smooth=80); prot.append(o.data); bpy.data.objects.remove(o)
     for i in range(1500):
-        o=bpy.data.objects.new('d',random.choice(prot)); col.objects.link(o); r=.0011+.0052*random.random()**5; o.scale=(r,r,r*R(1,1.5)); o.location=(R(-1.1,1.1),.47,R(.03,1.05))
+        o=bpy.data.objects.new('d',random.choice(prot)); col.objects.link(o); r=.0011+.0052*random.random()**5; o.scale=(r,r,r*R(1,1.5)); o.location=(R(-1.1,1.1),.497,R(.05,1.05))
 
 def desk():
-    top=wood('walnut',(.035,.014,.006),(.17,.075,.032),1.5); box('top',(0,-.12,-.02),(3.4,1.14,.04),top,bev=.004)
+    top=wood('walnut',(.035,.014,.006),(.17,.075,.032),1.5); box('top',(0,-.05,-.02),(3.4,1.28,.04),top,bev=.004)
     frame=mat('paint',(.62,.6,.55) if not NIGHT else (.3,.29,.27),.45,bump=(120,.15))
     box('fr',(0,.5,.02),(3.4,.09,.04),frame,bev=.005); [box('fv',(x,.5,.6),(.045,.06,1.3),frame,bev=.005) for x in(-1.0,.64)]
-    city(); portrait=H>W; mx=-.285 if not portrait else 0
-    mic((mx,-.02,0),(0,0,24),1.3); phones((.30,-.03,.036),(-66,0,-24)); mug((.515,.1,0),(0,0,-35),(.55,.5,.42) if not NIGHT else (.035,.10,.13))
+    city(); portrait=H>W; mx=-.069 if not portrait else -.02
+    mic((mx,-.02,0),(0,0,24),1.75); phones((.27,-.02,.036) if not portrait else (.21,.12,.036),(-66,0,-24)); mug((-.36,.02,0) if not portrait else (-.19,.12,0),(0,0,-145),(.55,.5,.42) if not NIGHT else (.035,.10,.13))
     if NIGHT:
-        world((.012,.03,.075),1.0); rain()
-        area((-1.0,-.9,.95),(-.1,0,.05),.35,9,(1,.62,.3)); area((.9,.42,.8),(.1,-.1,.05),.7,7,(.35,.6,1),1.); area((-.75,.4,.5),(-.25,-.05,.15),.3,3.2,(.45,.7,1),.8)
-        S.view_settings.exposure=.35
+        world((.010,.022,.05),1.0); rain()
+        area((-1.0,-.9,.95),(-.1,0,.05),.3,22,(1,.6,.28)); area((.9,.42,.8),(.1,-.1,.05),.6,5,(.35,.6,1),.8); area((-.55,.42,.75),(-.07,-.05,.25),.25,3.5,(.45,.7,1),.6)
+        S.view_settings.exposure=.3
     else:
-        w=world((1,1,1),.13); n=w.node_tree.nodes; s=n.new('ShaderNodeTexSky'); s.sky_type='NISHITA'; s.sun_elevation=math.radians(27); s.sun_rotation=math.radians(-62); s.sun_intensity=.55; s.sun_size=math.radians(1.6); s.altitude=60; s.dust_density=1.4
+        w=world((1,1,1),.13); n=w.node_tree.nodes; s=n.new('ShaderNodeTexSky'); s.sky_type='NISHITA'; s.sun_elevation=math.radians(34); s.sun_rotation=math.radians(-62); s.sun_intensity=.55; s.sun_size=math.radians(1.6); s.altitude=60; s.dust_density=.5; s.ozone_density=2.2; S.view_settings.exposure=.45
         w.node_tree.links.new(s.outputs[0],n['Background'].inputs[0])
         area((.5,-1.6,1.3),(0,0,.1),1.4,9,(1,.93,.84))
-    c=camera((0,-1.52,.31),(0,0,.232),50,1.50,2.0)
+    c=camera((0,-1.52,.31),(0,0,.232),50,1.49,1.5) if not portrait else camera((0,-1.52,.43),(0,0,.37),50,1.49,1.5)
     if portrait: c.sensor_fit='VERTICAL'; c.lens=34
 
 def studio():
@@ -211,7 +211,7 @@ def ludo():
             qx,qy=P(bx+ox,by+oy); lathe('spot',[(0,.0002),(.0125,.0002),(.0125,0)],C[i],None,(qx,qy,z+.0026))
             if k!=i: put(bx+ox,by+oy,i)
     [put(*t) for t in((4,6,0),(8,3,1),(11,8,2),(6,10,3))]
-    die((.012,-.030,.0215),(0,0,28),6,.016); camera((.10,-.52,.36),(0,-.012,0),62,.60,5)
+    die((.012,-.030,.0215),(0,0,28),6,.016); camera((.10,-.52,.36),(0,-.012,0),50,.60,5)
 def bg():
     studio(); wd=wood('mahog',(.055,.016,.007),(.2,.07,.028),3); felt=mat('felt',(.012,.085,.05),.95,sheen=.6,bump=(1500,.6)); A=mat('ta',(.5,.13,.05),.8,sheen=.3,bump=(1500,.4)); B=mat('tb',(.72,.6,.4),.8,sheen=.3,bump=(1500,.4))
     pw=.034; hw=6*pw; bar=.03; Hh=.36; X=lambda k:-(hw+bar/2)+pw*(k+.5)+(bar if k>5 else 0); TW=2*hw+bar
