@@ -1,0 +1,26 @@
+name: render
+on: { push: { branches: [render] } }
+permissions: { contents: read }
+jobs:
+  r:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: night, scene: desk, mode: night, w: 960, h: 540, spp: 128 }
+          - { name: day, scene: desk, mode: day, w: 960, h: 540, spp: 128 }
+          - { name: night_m, scene: desk, mode: night, w: 430, h: 900, spp: 96 }
+          - { name: ludo, scene: ludo, mode: day, w: 800, h: 560, spp: 96 }
+          - { name: bg, scene: bg, mode: day, w: 800, h: 560, spp: 96 }
+          - { name: webcam, scene: webcam, mode: night, w: 800, h: 450, spp: 96 }
+    env: { SCENE: "${{ matrix.scene }}", MODE: "${{ matrix.mode }}", W: "${{ matrix.w }}", H: "${{ matrix.h }}", SPP: "${{ matrix.spp }}", NAME: "${{ matrix.name }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1
+          mkdir b && curl -fsSL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C b --strip-components=1
+      - run: b/blender -b --python-exit-code 1 -P scene.py
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: out }
