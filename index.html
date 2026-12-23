@@ -1,259 +1,242 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="title">OldChatter</title>
 <meta name="description" content="OldChatter: voice and video chat rooms for Windows and Android." id="metadesc">
-<meta name="theme-color" content="#0b0f17">
+<meta name="theme-color" content="#c3cfdd" id="tc">
 <link rel="icon" href="img/logo.png">
+<script>
+// day or night: the saved choice, else what the device uses. Set before the first paint.
+(function () { var m; try { m = localStorage.getItem('site-mode'); } catch (e) { /* storage blocked */ }
+  if (m !== 'day' && m !== 'night') m = matchMedia('(prefers-color-scheme:dark)').matches ? 'night' : 'day';
+  document.documentElement.dataset.mode = m; })();
+</script>
 <style>
-:root{--bg:#0b0f17;--fg:#f1f5fb;--mute:#9aa7bb;--card:#131c2c;--line:#22304a;--blue:#2b8cf0;--cyan:#27d3e6;--pink:#ff5fa2}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+@font-face{font-family:Vazirmatn;src:url(web/fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(web/fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+:root{color-scheme:light;--ink:#12263a;--soft:#3d5266;--sky2:#b9c8d6;
+  --glass:rgba(255,255,255,.58);--solid:#eef5f8;--edge:rgba(255,255,255,.85);--line:rgba(18,38,58,.16);--well:rgba(255,255,255,.62);--act:#1f3fa8;--acttx:#fff;
+  --slab:rgba(18,38,58,.14)}
+html[data-mode=night]{color-scheme:dark;--ink:#eef3f7;--soft:#b3c2d0;--sky2:#0b1626;
+  --glass:rgba(13,20,32,.52);--solid:#14243a;--edge:rgba(255,255,255,.17);--line:rgba(255,255,255,.15);--well:rgba(255,255,255,.07);--act:#ffcf70;--acttx:#1c1503;
+  --slab:rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--sky2)}
+body{margin:0;color:var(--ink);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:84px;overflow-x:hidden}
+html:is([lang=fa],[lang=ar],[lang=ur]) body{font-family:Vazirmatn,Tahoma,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 
-.glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
-.glow i:nth-child(1){width:520px;height:520px;background:#1b62d6;left:-120px;top:-100px}
-.glow i:nth-child(2){width:460px;height:460px;background:#13a8c4;right:-100px;top:180px;animation-delay:-6s}
-.glow i:nth-child(3){width:420px;height:420px;background:#8a2be2;left:35%;top:900px;opacity:.28;animation-delay:-11s}
-@keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
+/* the desk by the window, behind everything; rendered in 3D, one picture for day and one for night */
+#scene{position:fixed;inset:0;z-index:-1;background:var(--sky2) url(img/day.webp) center/cover}
+html[data-mode=night] #scene{background-image:url(img/night.webp)}
+html[dir=rtl] #scene{transform:scaleX(-1)}
+@media (max-aspect-ratio:4/5){#scene{background-image:url(img/day_m.webp)}html[data-mode=night] #scene{background-image:url(img/night_m.webp)}}
 
-nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);background:#0b0f17b0;border-bottom:1px solid #ffffff10}
-nav .wrap{display:flex;align-items:center;gap:12px;height:62px}
-nav b{font-size:19px;letter-spacing:-.01em}nav img{width:34px;height:34px;object-fit:contain}
-nav .sp{flex:1}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--blue),#1b62d6);box-shadow:0 8px 28px #2b8cf055,inset 0 1px 0 #ffffff40;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
-.btn:hover{transform:translateY(-3px);box-shadow:0 14px 36px #2b8cf080,inset 0 1px 0 #ffffff40}
-.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
-@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
-.btn.alt{background:linear-gradient(135deg,#1fb86a,#0e8f55);box-shadow:0 8px 28px #1fb86a44,inset 0 1px 0 #ffffff40}
-.btn.alt:hover{box-shadow:0 14px 36px #1fb86a70,inset 0 1px 0 #ffffff40}
-.btn small{display:block;font-weight:400;opacity:.85;font-size:12px;line-height:1.2}
-.btn svg{width:26px;height:26px;flex:none}
-.btn.web{background:linear-gradient(135deg,#7a4dff,#5a2fd6);box-shadow:0 8px 28px #7a4dff55,inset 0 1px 0 #ffffff40}
-.btn.web:hover{box-shadow:0 14px 36px #7a4dff80,inset 0 1px 0 #ffffff40}
-.btn.sm{padding:9px 16px;font-size:14px;border-radius:11px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:70px 0 40px}
-.pillt{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;background:#ffffff0d;border:1px solid #ffffff1a;color:var(--mute);font-size:13px}
-.pillt i{width:8px;height:8px;border-radius:50%;background:#2ee08a;animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #2ee08a99}70%,100%{box-shadow:0 0 0 9px #2ee08a00}}
-h1{margin:18px 0 14px;font-size:clamp(40px,6.4vw,74px);line-height:1.04;letter-spacing:-.035em}
-h1 em{font-style:normal;background:linear-gradient(100deg,var(--cyan),var(--blue) 45%,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad 7s linear infinite}
-@keyframes grad{to{background-position:-200% 0}}
-.lead{max-width:520px;color:var(--mute);font-size:19px;margin:0 0 28px}
-.cta{display:flex;flex-wrap:wrap;gap:14px}
-.hint{margin-top:14px;color:var(--mute);font-size:13px}
+/* a window */
+.win{border-radius:9px;background:var(--solid);border:1px solid var(--edge);box-shadow:0 14px 34px rgba(8,20,34,.22);overflow:hidden;min-width:0}
+.dock{background:var(--solid)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  .win,.dock{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}}
+.tb{display:flex;align-items:center;gap:8px;height:36px;padding-inline:11px 4px;font-size:13px;line-height:1.2}
+.tb h2,.tb h3,.tb b{margin:0;font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb img{width:17px;height:17px;object-fit:contain}
+.tb i{display:flex;flex:none;direction:ltr}
+.tb i::before{content:"";width:102px;height:12px;background:currentColor;opacity:.75;
+  -webkit-mask:var(--ctl) center/102px 12px no-repeat;mask:var(--ctl) center/102px 12px no-repeat;
+  --ctl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='102' height='12' fill='none' stroke='%23000'%3E%3Cpath d='M12 6.5h10M46.500 1.500h9v9h-9zM80 1l10 10M90 1L80 11'/%3E%3C/svg%3E")}
+.in{padding:4px 18px 18px}
+.in p{margin:12px 0 0;color:var(--soft)}
+.well{background:var(--well);border:1px solid var(--line);border-radius:7px}
 
-.stage{position:relative;display:flex;justify-content:center;min-height:560px}
-.phone{width:290px;height:560px;border-radius:42px;background:#05070b;border:2px solid #2a3750;padding:12px;box-shadow:0 40px 90px #000a,0 0 0 8px #ffffff06,0 0 80px #2b8cf033;transform:rotate(-3deg);animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:rotate(-3deg) translateY(-14px)}}
-.screen{height:100%;border-radius:32px;background:#fff;overflow:hidden}
-.demo{width:375px;height:755px;border:0;transform:scale(.7093);transform-origin:0 0;display:block;background:#fff}
-.ph{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;background:#162036;font-size:13px}
-.ph .badge{background:#1F3FA8;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
-.ph b{flex:1}.ph .on{color:#2ee08a;font-size:11px}
-.cam{height:92px;margin:10px 12px 0;border-radius:12px;background:linear-gradient(135deg,#1c2b4a,#2c1f4a);position:relative;overflow:hidden}
-.cam::before{content:"";position:absolute;left:50%;top:24px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#ffffff30}
-.cam::after{content:"";position:absolute;left:50%;top:62px;width:66px;height:60px;margin-left:-33px;border-radius:50% 50% 0 0;background:#ffffff22}
-.cam span{position:absolute;left:8px;top:8px;font-size:10px;background:#d33;border-radius:5px;padding:1px 6px;font-weight:700;z-index:1}
-.msgs{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:7px;overflow:hidden;justify-content:flex-end}
-.m{max-width:86%;padding:8px 11px;border-radius:14px;font-size:12.5px;line-height:1.35;background:#1a2540;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
-.m.me{align-self:flex-end;background:linear-gradient(135deg,#2b8cf0,#1b62d6)}
-.m u{display:block;text-decoration:none;font-size:10.5px;font-weight:700;margin-bottom:1px}
-.m img{height:20px;vertical-align:middle;margin-left:2px}
-.sys{align-self:center;font-size:10.5px;color:var(--mute);animation:pop .4s both}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}}
-.bar{display:flex;align-items:center;gap:8px;padding:10px 12px 14px;background:#162036}
-.bar div{flex:1;height:34px;border-radius:17px;background:#0f1522;color:var(--mute);font-size:12px;display:flex;align-items:center;padding:0 12px}
-.mic{width:34px;height:34px;border-radius:50%;background:#2b8cf0;display:grid;place-items:center;position:relative}
-.mic::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #2b8cf0;animation:ring 1.8s ease-out infinite}
-@keyframes ring{to{transform:scale(1.9);opacity:0}}
-.mic svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fl{position:absolute;width:56px;height:auto;filter:drop-shadow(0 8px 14px #0008);animation:bob 5s ease-in-out infinite}
-.f1{left:2%;top:60px}.f2{right:0;top:150px;animation-delay:-1.7s}.f3{left:6%;bottom:90px;animation-delay:-3s}.f4{right:4%;bottom:50px;animation-delay:-4s}
-@keyframes bob{50%{transform:translateY(-16px) rotate(6deg)}}
+/* top */
+.hero{display:grid;grid-template-columns:minmax(0,372px) minmax(0,580px);justify-content:space-between;align-items:start;padding-top:9vh;min-height:calc(100vh - 54px)}
+h1{margin:0;font:700 clamp(38px,4vw,54px)/1.08 Verdana,Tahoma,"DejaVu Sans",sans-serif;letter-spacing:-.055em;text-wrap:balance}
+html:is([lang=fa],[lang=ar],[lang=ur]) h1{font-family:Vazirmatn,Tahoma,sans-serif;letter-spacing:0;line-height:1.35}
+html:is([lang=zh],[lang=hi]) h1{font-family:system-ui,sans-serif;letter-spacing:0;line-height:1.25}
+.say{margin-top:26px;padding:18px 20px 20px}
+.say p{margin:0;font-size:17px}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:18px}
+.btn{display:inline-block;padding:12px 20px;border-radius:7px;background:var(--act);color:var(--acttx);font-weight:600;text-decoration:none;line-height:1.3}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(1px)}
+.go a:not(.btn){font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
+.say .hint{margin-top:14px;font-size:14px;color:var(--soft)}
 
+/* the room window: the app itself, in the app's own theme colours */
+.room{direction:ltr;text-align:left;--c:rgba(237,243,251,.6);--t:#1a1a1a;--hl:#2f7bf6;--p:rgba(255,255,255,.86);--ht:#fff;background:var(--c)!important;color:var(--t);font:13px/1.45 "Segoe UI",system-ui,sans-serif;transition:background .3s}
+.menu{display:flex;gap:18px;padding:2px 12px 8px}
+.topic{margin:0 3px;padding:4px 9px;background:var(--p);color:#1a1a1a;border-radius:6px}
 
+.mid{display:grid;grid-template-columns:1fr 170px;gap:3px;margin:3px;height:312px}
+.pan{background:var(--p);color:#1a1a1a;border-radius:7px;padding:9px 11px;overflow:hidden}
+.chat{display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.chat div{overflow-wrap:anywhere}.chat img{width:22px;height:22px;vertical-align:-6px;margin-left:3px}
+.chat .j{color:#a65a00;font-size:12px}
+.who{list-style:none;margin:0}.who li{display:flex;align-items:center;gap:6px;height:24px;font-weight:600}.who img{margin-left:auto;width:20px;height:16px}
+.who svg{width:14px;height:14px;fill:none;stroke:#2e7d1e;stroke-width:2.200;flex:none}.who span{width:14px;flex:none}
+.type{display:grid;grid-template-columns:1fr 78px;gap:8px;padding:6px 8px 9px 3px}
+.type .pan{height:46px;color:#767676}.type b{display:grid;place-items:center;background:var(--hl);color:var(--ht);border-radius:7px;font-weight:600}
+.sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:9px 13px;width:fit-content;max-width:100%;font-size:14px;font-weight:600}
+.sw span{margin-inline-end:4px}
+.sw button{width:30px;height:30px;padding:0;border-radius:6px;border:2px solid #fff;cursor:pointer;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px rgba(10,25,40,.35)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 
-.shot{max-width:760px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;box-shadow:0 40px 90px #000a,0 0 70px #2b8cf033;transition:transform .4s}
-.shot:hover{transform:translateY(-6px) scale(1.01)}
-.shot img{display:block;width:100%;height:auto}
-section{padding:70px 0}
-.tag{color:var(--cyan);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
-h2{margin:8px 0 12px;font-size:clamp(30px,4.4vw,46px);text-align:center;letter-spacing:-.025em;line-height:1.1}
-.sub{max-width:560px;margin:0 auto 44px;text-align:center;color:var(--mute);font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-.card{position:relative;padding:26px;border-radius:20px;background:linear-gradient(160deg,#16213a,#0f1626);border:1px solid var(--line);transition:transform .25s,border-color .25s;overflow:hidden}
-.card:hover{transform:translateY(-6px);border-color:#2b8cf088}
-.card::before{content:"";position:absolute;width:160px;height:160px;right:-50px;top:-60px;border-radius:50%;background:var(--c,#2b8cf0);opacity:.18;filter:blur(30px);transition:opacity .3s}
-.card:hover::before{opacity:.4}
-.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#ffffff10;margin-bottom:14px}
-.ic svg{width:24px;height:24px;fill:none;stroke:var(--c,#2b8cf0);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:var(--mute);font-size:15px}
+/* the desk: one window for each thing the app does */
+.desk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px;align-items:start;padding-top:90px}
+.w1{grid-column:1/6}.w2{grid-column:6/13;margin-top:54px}.w3{grid-column:2/8}.w4{grid-column:8/13;margin-top:-46px}.w5{grid-column:1/7}.w6{grid-column:7/12;margin-top:44px}
+.rows{list-style:none;margin:0;padding:5px;direction:ltr;text-align:left;font-size:14px}
+.rows li{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:5px}
+.rows li:nth-child(2){background:var(--slab)}
+.rows em{font:700 10px/16px Verdana,sans-serif;width:16px;text-align:center;border-radius:3px;background:#15803d;color:#fff}
+.mic{display:flex;align-items:center;gap:16px;padding:16px;direction:ltr}
+.mic svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;flex:none}
+.lv{flex:1;display:flex;align-items:center;gap:3px;height:58px;min-width:0}
+.lv i{flex:1;height:100%;background:var(--act);border-radius:2px;transform:scaleY(var(--h));animation:lv 1.100s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-137ms)}
+@keyframes lv{to{transform:scaleY(calc(1.080 - var(--h)))}}
+.pic{display:block;width:100%;height:auto;border-radius:7px}
+.sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;padding:8px}
+.sm img{width:100%;max-width:46px;aspect-ratio:1;margin:auto;display:block}
+.pm{padding:12px 14px;direction:ltr;text-align:left;font-size:14px}.pm div+div{margin-top:5px}
+.pm .n1{color:#1f3fa8}.pm .n2{color:#a03468}html[data-mode=night] .pm .n1{color:#9db8ff}html[data-mode=night] .pm .n2{color:#f0a3c4}
+.pm img{width:22px;height:22px;vertical-align:-6px}
+.sw2{display:flex;align-items:center;gap:10px;padding:9px 12px;direction:ltr;font-size:14px}.sw2+.sw2{border-top:1px solid var(--line)}.sw2 b{flex:1}
+.sw2 i{width:38px;height:20px;border-radius:10px;background:var(--slab);border:1px solid var(--soft);position:relative}.sw2 i::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--soft)}
+.sw2 i.y{background:var(--act);border-color:var(--act)}.sw2 i.y::after{left:auto;right:3px;background:var(--acttx)}
 
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;counter-reset:s}
-.step{padding:26px;border-radius:20px;border:1px dashed #2b8cf055;background:#ffffff04;counter-increment:s}
-.step::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));font-weight:800;margin-bottom:14px}
-.step h3{margin:0 0 6px}.step p{margin:0;color:var(--mute);font-size:15px}
+/* games */
+.games{margin-top:96px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.games .tb{grid-column:1/-1}
+.games>div:not(.tb){padding:8px 20px 22px}
+h2.big{margin:0;font:700 clamp(25px,3vw,36px)/1.200 Verdana,Tahoma,sans-serif;letter-spacing:-.045em;text-wrap:balance}
+html:is([lang=fa],[lang=ar],[lang=ur],[lang=zh],[lang=hi]) h2.big{font-family:inherit;letter-spacing:0;line-height:1.45}
+.games h3{margin:22px 0 2px;font-size:18px}.games p{margin:0;color:var(--soft)}.games h2.big{grid-column:1/-1;padding:8px 20px 14px}
 
-.plat{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.pl{flex:1 1 220px;max-width:300px;text-align:center;padding:26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.pl svg{width:44px;height:44px;fill:none;stroke:var(--cyan);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pl h3{margin:10px 0 2px}.pl p{margin:0;color:var(--mute);font-size:14px}
+/* download */
+.get{margin-top:96px;max-width:860px}
+.get .in{padding:14px 26px 24px}
+.files{list-style:none;margin:20px 0 0;padding:0}
+.files li{display:flex;align-items:center;gap:16px;padding:14px 16px}.files li+li{border-top:1px solid var(--line)}
+.files div{flex:1;min-width:0}.files b{display:block;font-size:17px;line-height:1.35}.files small{font-size:14px;color:var(--soft)}
+.files svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.files .btn.q{background:none;color:inherit;box-shadow:inset 0 0 0 1.500px currentColor}
 
-.final{text-align:center;padding:60px 28px;border-radius:30px;background:linear-gradient(135deg,#123a78,#0e6f8c 60%,#7a2a9c);position:relative;overflow:hidden}
-.final h2{margin-top:0}.final .cta{justify-content:center;margin-top:26px}
-.final p{margin:0 auto;max-width:520px;color:#dfeaff}
-.final img.fl2{position:absolute;opacity:.9;animation:bob 6s ease-in-out infinite}
-footer{padding:36px 0 50px;text-align:center;color:var(--mute);font-size:14px}
+/* the bar at the bottom */
+.dock{position:fixed;z-index:9;inset:auto 0 0;height:54px;border-top:1px solid var(--edge);display:flex;align-items:center;gap:10px;padding:0 14px}
+.dock>a.me{display:flex;align-items:center;gap:9px;font-weight:700;text-decoration:none;margin-inline-end:auto}.dock img{width:28px;height:28px;object-fit:contain}
+.dock select,.dock button{height:38px;border-radius:7px;border:1px solid var(--line);background:var(--well);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.dock select{padding:0 8px;max-width:128px}.dock option{background:var(--solid);color:var(--ink)}
+.dock button{width:40px;padding:0;display:grid;place-items:center}.dock button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+html[data-mode=day] .sun,html[data-mode=night] .moon{display:none}
+.dock .btn{padding:8px 15px;font-size:14px}
+#clock{font-size:14px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
 
-.rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
-.rv.in{opacity:1;transform:none}
-.grid .rv:nth-child(2){transition-delay:.08s}.grid .rv:nth-child(3){transition-delay:.16s}.grid .rv:nth-child(4){transition-delay:.24s}.grid .rv:nth-child(5){transition-delay:.32s}.grid .rv:nth-child(6){transition-delay:.4s}
-
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;padding-top:40px;text-align:center}.lead{margin-inline:auto}.cta{justify-content:center}
-  .stage{min-height:600px}.final img.fl2{display:none}
+@media (max-width:1150px){.hero{grid-template-columns:minmax(0,600px);justify-content:start;gap:max(30px,46svh);padding-top:36px;min-height:0}.hero>div:first-child{max-width:400px}}
+@media (max-width:900px){
+  .desk{padding-top:44px;gap:18px}.desk .win{grid-column:1/-1;margin:0}
+  .desk .w2,.desk .w4,.desk .w6{margin-inline-start:22px}.desk .w1,.desk .w3,.desk .w5{margin-inline-end:22px}
+  .games{grid-template-columns:minmax(0,1fr);margin-top:44px}.get{margin-top:44px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv{opacity:1;transform:none}
+@media (max-width:560px){
+  .wrap{padding:0 14px}.mid{grid-template-columns:1fr 124px;height:270px}.menu{gap:13px}.who li{font-size:12px}.who li>span,.who li>svg{display:none}
+  .get .in{padding:10px 16px 20px}.files li{flex-wrap:wrap;padding:14px 12px}.files .btn{width:100%;text-align:center}
+  #clock,.dock .me b{display:none}
+  .win,.dock{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
-
-@font-face{font-family:"Vazirmatn";src:url(web/fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400 500;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url(web/fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
-html[lang=fa] body,html[lang=ar] body{font-family:Vazirmatn,system-ui,"Segoe UI",Tahoma,sans-serif}
-html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] .tag{letter-spacing:0}
-html[dir=rtl] .tag{text-transform:none}
-html[dir=rtl] .card::before{right:auto;left:-50px}
-html[dir=rtl] .stage{direction:ltr}
-.lang{appearance:none;-webkit-appearance:none;background:#ffffff12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f1f5fb' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fg);border:1px solid #ffffff22;border-radius:11px;padding:8px 30px 8px 12px;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer}
-html[dir=rtl] .lang{background-position:left 10px center;padding:8px 12px 8px 30px}
-.lang option{background:#131c2c;color:#f1f5fb}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="glow"><i></i><i></i><i></i></div>
+<div id="scene" aria-hidden="true"></div>
 
-<nav><div class="wrap">
-  <img src="img/logo.png" alt=""><b>OldChatter</b><span class="sp"></span>
-  <select id="lang" class="lang" aria-label="Language"></select>
-  <a class="btn sm" href="#get" data-i18n="nav_dl">Download</a>
-</div></nav>
-
-<div class="wrap">
+<main class="wrap">
   <div class="hero">
     <div>
-      <span class="pillt"><i></i> <span data-i18n="pill">Rooms are open right now</span></span>
-      <h1><span data-i18n="h1a">Talk. Show. </span><em data-i18n="h1b">Hang out.</em></h1>
-      <p class="lead" data-i18n="lead">Voice and video chat rooms in the classic style. Take the mic, switch on your webcam, and whisper to a friend.</p>
-      <div class="cta">
-        <a class="btn" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatterSetup.exe">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
-          <span><span data-i18n="dl_win">Download for Windows</span><small data-i18n="dl_win_sub">Windows 10 / 11</small></span></a>
-        <a class="btn alt" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatter.apk">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3a1.2 1.2 0 0 1-2.4 0v-3h-1.2v3A1.2 1.2 0 0 1 9 21v-3H8a1 1 0 0 1-1-1zm-3 0a1.2 1.2 0 0 1 2.4 0v5A1.2 1.2 0 0 1 4 14zm14.6 0a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0zM7.2 8a4.8 4.8 0 0 1 9.6 0z"/></svg>
-          <span><span data-i18n="dl_and">Download for Android</span><small data-i18n="dl_and_sub">Android 6 or newer</small></span></a>
-      <a class="btn web" href="web/">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-        <span><span data-i18n="dl_web">Open in browser</span><small data-i18n="dl_web_sub">iPhone, Android, any computer</small></span></a>
+      <h1 data-i18n="h1">Come in, the mic is free.</h1>
+      <div class="win say">
+        <p data-i18n="lead"></p>
+        <div class="go">
+          <a class="btn" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatterSetup.exe" data-i18n="dl_win">Download for Windows</a>
+          <a href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatter.apk">Android</a>
+          <a href="web/" data-i18n="dl_web">Open in browser</a>
+        </div>
+        <p class="hint" data-i18n="hint"></p>
       </div>
-      <p class="hint" data-i18n="hint">Free account. Always the latest version.</p>
     </div>
-
-    <div class="stage">
-      
-      <div class="phone"><div class="screen"><iframe class="demo" src="demo.html" title="OldChatter chat room" loading="lazy" tabindex="-1"></iframe></div></div>
+    <div>
+      <div class="win room" id="room" role="img" aria-label="" data-i18n-aria="win_alt">
+        <div class="tb"><img src="img/logo.png" alt=""><b>Night Lounge</b><i></i></div>
+        <div class="menu"><span>File</span><span>Edit</span><span>Option</span><span>Action</span><span>Games</span></div>
+        <div class="topic">Music, tea and long nights</div>
+        <div class="mid"><div class="pan chat" id="chat"></div><ul class="pan who" id="who"></ul></div>
+        <div class="type"><div class="pan"></div><b>Send</b></div>
+      </div>
+      <div class="win sw" id="sw"><span data-i18n="try_t">Try a theme</span></div>
     </div>
   </div>
-</div>
 
-
-<div class="wrap">
-<section>
-  <div class="tag rv" data-i18n="win_tag">On Windows</div>
-  <h2 class="rv" data-i18n="win_h2">The room, on your desktop</h2>
-  <p class="sub rv" data-i18n="win_sub">Chat, voice and webcam in one familiar window.</p>
-  <div class="shot rv"><img src="img/windows.png" alt="OldChatter room window on Windows: chat with animated smileys, member list, mic and webcam" data-i18n-alt="win_alt"></div>
-</section>
-
-<section>
-  <div class="tag rv" data-i18n="feat_tag">Features</div>
-  <h2 class="rv" data-i18n="feat_h2">Everything a chat room needs</h2>
-  <p class="sub rv" data-i18n="feat_sub">Simple to join, fun to stay in.</p>
-  <div class="grid">
-    <div class="card rv" style="--c:#2b8cf0"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3 data-i18n="f1t">Public rooms</h3><p data-i18n="f1p">Rooms sorted into categories. Pick one, step in, and start talking.</p></div>
-    <div class="card rv" style="--c:#27d3e6"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></div><h3 data-i18n="f2t">Live voice</h3><p data-i18n="f2p">Take the mic when it is your turn and the whole room hears you.</p></div>
-    <div class="card rv" style="--c:#ff5fa2"><div class="ic"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div><h3 data-i18n="f3t">Webcam</h3><p data-i18n="f3p">Share your camera with the room, and watch others who share theirs.</p></div>
-    <div class="card rv" style="--c:#ffc83d"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></div><h3 data-i18n="f4t">Animated smileys</h3><p data-i18n="f4p">A full pack of animated smileys to say what words can not.</p></div>
-    <div class="card rv" style="--c:#2ee08a"><div class="ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><h3 data-i18n="f5t">Contacts and whispers</h3><p data-i18n="f5p">Keep your friends in a list, see who is online, message or whisper to them.</p></div>
-    <div class="card rv" style="--c:#a56bff"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3 data-i18n="f6t">You choose who reaches you</h3><p data-i18n="f6p">Allow messages, invitations and whispers from everyone, or only from your contacts.</p></div>
+  <div class="desk">
+    <section class="win w1"><div class="tb"><h2 data-i18n="f1t"></h2><i></i></div><div class="in">
+      <ul class="well rows" aria-hidden="true"><li><em>G</em>Lobby</li><li><em>G</em>Night Lounge</li><li><em>G</em>Game Room</li><li><em>G</em>Music Lounge</li></ul>
+      <p data-i18n="f1p"></p></div></section>
+    <section class="win w2"><div class="tb"><h2 data-i18n="f2t"></h2><i></i></div><div class="in">
+      <div class="well mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><div class="lv" id="lv"></div><b>sam_dj</b></div>
+      <p data-i18n="f2p"></p></div></section>
+    <section class="win w3"><div class="tb"><h2 data-i18n="f3t"></h2><i></i></div><div class="in">
+      <img class="pic" src="img/webcam.webp" width="1200" height="675" alt="" loading="lazy">
+      <p data-i18n="f3p"></p></div></section>
+    <section class="win w4"><div class="tb"><h2 data-i18n="f4t"></h2><i></i></div><div class="in">
+      <div class="well sm" id="sm" aria-hidden="true"></div>
+      <p data-i18n="f4p"></p></div></section>
+    <section class="win w5"><div class="tb"><h2 data-i18n="f5t"></h2><i></i></div><div class="in">
+      <div class="well pm" aria-hidden="true"><div><b class="n1">maya_k:</b> is that you singing?</div><div><b class="n2">dana_x:</b> shh, don't tell the room <img src="web/emoji/1f602.webp" alt=""></div></div>
+      <p data-i18n="f5p"></p></div></section>
+    <section class="win w6"><div class="tb"><h2 data-i18n="f6t"></h2><i></i></div><div class="in">
+      <div class="well" aria-hidden="true"><div class="sw2"><b>maya_k</b><i class="y"></i></div><div class="sw2"><b>stranger_77</b><i></i></div></div>
+      <p data-i18n="f6p"></p></div></section>
   </div>
-</section>
 
-<section>
-  <div class="tag rv" data-i18n="game_tag">Games</div>
-  <h2 class="rv" data-i18n="game_h2">Play together, right in the room</h2>
-  <p class="sub rv" data-i18n="game_sub">Two multiplayer games, built into the Windows app.</p>
-  <div class="grid">
-    <div class="card rv" style="--c:#ff5fa2"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/></svg></div><h3 data-i18n="g1t">Ludo</h3><p data-i18n="g1p">The classic race game for up to 4 players. Roll the dice and bring all your pieces home first.</p></div>
-    <div class="card rv" style="--c:#ffc83d"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M5 4l2 6 2-6M15 4l2 6 2-6M5 20l2-6 2 6M15 20l2-6 2 6"/></svg></div><h3 data-i18n="g2t">Backgammon</h3><p data-i18n="g2p">Two players, one board. Roll, move, and bear off before your opponent does.</p></div>
-  </div>
-  <p class="sub rv" style="margin:26px auto 0;font-size:16px" data-i18n="game_note">A room admin starts a game from the Games menu. Everyone in the room can join in or just watch.</p>
-</section>
+  <section class="win games">
+    <div class="tb"><b data-i18n="game_tag"></b><i></i></div>
+    <h2 class="big" data-i18n="game_h2"></h2>
+    <div><img class="pic" src="img/ludo.webp" width="1400" height="980" alt="" loading="lazy"><h3 data-i18n="g1t"></h3><p data-i18n="g1p"></p></div>
+    <div><img class="pic" src="img/bg.webp" width="1400" height="980" alt="" loading="lazy"><h3 data-i18n="g2t"></h3><p data-i18n="g2p"></p><p style="margin-top:14px" data-i18n="game_note"></p></div>
+  </section>
 
-<section>
-  <div class="tag rv" data-i18n="how_tag">How it works</div>
-  <h2 class="rv" data-i18n="how_h2">In the room in a minute</h2>
-  <p class="sub rv" data-i18n="how_sub">No setup, no fuss.</p>
-  <div class="steps">
-    <div class="step rv"><h3 data-i18n="s1t">Download</h3><p data-i18n="s1p">Get the app for Windows or Android, or open it in your browser.</p></div>
-    <div class="step rv"><h3 data-i18n="s2t">Sign up free</h3><p data-i18n="s2p">Create your account inside the app.</p></div>
-    <div class="step rv"><h3 data-i18n="s3t">Join a room</h3><p data-i18n="s3p">Choose a category, pick a room, say hello.</p></div>
-  </div>
-</section>
-
-<section>
-  <div class="tag rv" data-i18n="ev_tag">Everywhere you are</div>
-  <h2 class="rv" data-i18n="ev_h2">One account, every device</h2>
-  <p class="sub rv" data-i18n="ev_sub">Your rooms and contacts follow you.</p>
-  <div class="plat">
-    <div class="pl rv"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Windows</h3><p data-i18n="pl_win_p">Desktop app, Windows 10 and 11</p></div>
-    <div class="pl rv"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Android</h3><p data-i18n="pl_and_p">Phone app, Android 6 or newer</p></div>
-    <div class="pl rv"><svg viewBox="0 0 24 24"><path d="M22 3 2 11l6 2 2 7 3-4 5 4z"/></svg><h3 data-i18n="pl_web_t">Web app</h3><p data-i18n="pl_web_p">Any browser. Add it to your iPhone or Android home screen</p></div>
-  </div>
-</section>
-
-<section id="get">
-  <div class="final rv">
-    
-    <h2 data-i18n="fin_h2">Your room is waiting</h2>
-    <p data-i18n="fin_p">Download OldChatter and say hello.</p>
-    <div class="cta">
-      <a class="btn" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatterSetup.exe">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
-        <span><span data-i18n="dl_win">Download for Windows</span><small data-i18n="dl_win_sub">Windows 10 / 11</small></span></a>
-      <a class="btn alt" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatter.apk">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3a1.2 1.2 0 0 1-2.4 0v-3h-1.2v3A1.2 1.2 0 0 1 9 21v-3H8a1 1 0 0 1-1-1zm-3 0a1.2 1.2 0 0 1 2.4 0v5A1.2 1.2 0 0 1 4 14zm14.6 0a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0zM7.2 8a4.8 4.8 0 0 1 9.6 0z"/></svg>
-        <span><span data-i18n="dl_and">Download for Android</span><small data-i18n="dl_and_sub">Android 6 or newer</small></span></a>
-      <a class="btn web" href="web/">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-        <span><span data-i18n="dl_web">Open in browser</span><small data-i18n="dl_web_sub">iPhone, Android, any computer</small></span></a>
+  <section class="win get" id="get">
+    <div class="tb"><b data-i18n="nav_dl"></b><i></i></div>
+    <div class="in">
+      <h2 class="big" data-i18n="how_h2"></h2>
+      <p><span data-i18n="s2p"></span> <span data-i18n="s3p"></span></p>
+      <ul class="files well">
+        <li><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><div><b>Windows</b><small data-i18n="dl_win_sub"></small></div><a class="btn" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatterSetup.exe" data-i18n="nav_dl"></a></li>
+        <li><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><div><b>Android</b><small data-i18n="dl_and_sub"></small></div><a class="btn q" href="https://github.com/OldChatter/oldchatter.github.io/releases/latest/download/OldChatter.apk" data-i18n="nav_dl"></a></li>
+        <li><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M5 6.500h.01M8 6.500h.01"/></svg><div><b data-i18n="pl_web_t"></b><small data-i18n="pl_web_p"></small></div><a class="btn q" href="web/" data-i18n="dl_web"></a></li>
+      </ul>
+      <p style="font-size:14px" data-i18n="fin_note"></p>
     </div>
-    <p data-i18n="fin_note" style="margin-top:18px;font-size:13px;color:#c5d6f2">Windows may show an unknown-publisher warning because the installer is not code-signed. Choose More info, then Run anyway.</p>
-  </div>
-</section>
-</div>
-<footer>OldChatter</footer>
+  </section>
+</main>
+
+<nav class="dock">
+  <a class="me" href="#"><img src="img/logo.png" alt=""><b>OldChatter</b></a>
+  <select id="lang" aria-label="Language"></select>
+  <button id="mode" type="button" data-i18n-aria="mode"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+  <a class="btn" href="#get" data-i18n="nav_dl">Download</a>
+  <span id="clock" aria-hidden="true"></span>
+</nav>
 
 <script src="lang.js"></script>
 <script>
+var $ = function (id) { return document.getElementById(id); }, root = document.documentElement;
+var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
 // language: ?lang=xx, then the saved choice, then the browser's language, else English
 (function () {
-  var sel = document.getElementById('lang'), codes = LANGS.map(function (l) { return l[0]; });
+  var sel = $('lang'), codes = LANGS.map(function (l) { return l[0]; });
   LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; sel.appendChild(o); });
   function pick() {
     var q = /[?&]lang=([a-z]{2})/.exec(location.search); if (q && codes.indexOf(q[1]) >= 0) return q[1];
@@ -264,18 +247,69 @@ html[dir=rtl] .lang{background-position:left 10px center;padding:8px 12px 8px 30
   }
   function t(code, key) { return (T[code] && T[code][key] != null) ? T[code][key] : T.en[key]; }
   function apply(code) {
-    document.documentElement.lang = code; document.documentElement.dir = RTL[code] ? 'rtl' : 'ltr'; sel.value = code;
+    root.lang = code; root.dir = RTL[code] ? 'rtl' : 'ltr'; sel.value = code;
     document.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = t(code, e.getAttribute('data-i18n')); });
-    document.querySelectorAll('[data-i18n-alt]').forEach(function (e) { e.setAttribute('alt', t(code, e.getAttribute('data-i18n-alt'))); });
-    document.getElementById('metadesc').setAttribute('content', t(code, 'desc')); document.title = t(code, 'title');
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (e) { e.setAttribute('aria-label', t(code, e.getAttribute('data-i18n-aria'))); });
+    $('mode').title = t(code, 'mode');
+    $('metadesc').setAttribute('content', t(code, 'desc')); document.title = t(code, 'title');
   }
   sel.onchange = function () { try { localStorage.setItem('lang', sel.value); } catch (e) { /* ignore */ } apply(sel.value); };
   apply(pick());
 })();
 
-// reveal on scroll
-var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
-document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+// the app's real themes: [name, window, accent, text, text on the accent]
+var THEMES = [['Glass', 'rgba(237,243,251,.6)', '#2F7BF6', '#1a1a1a', '#fff'], ['Windows', '#F3F3F3', '#0067C0', '#1a1a1a', '#fff'], ['Dark', '#1A1D24', '#4C9BFF', '#f0f0f0', '#111'], ['Purple Neon', '#2A1A42', '#A970FF', '#f0f0f0', '#111'], ['Forest Green', '#0F241B', '#38C97C', '#f0f0f0', '#111'], ['Ocean Blue', '#0D2F52', '#38A6F5', '#f0f0f0', '#111'], ['Midnight Cyber', '#080D1A', '#1FD0EC', '#f0f0f0', '#111'], ['Sunset', '#2E1426', '#FF8648', '#f0f0f0', '#111']];
+var chosen = false;
+function theme(i) {
+  var t = THEMES[i], r = $('room').style; r.setProperty('--c', t[1]); r.setProperty('--hl', t[2]); r.setProperty('--t', t[3]); r.setProperty('--ht', t[4]);
+  r.setProperty('--p', i === 0 ? 'rgba(255,255,255,.86)' : i === 1 ? '#fff' : 'color-mix(in srgb,' + t[2] + ' 6%,#fff)');
+  $('sw').querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
+}
+THEMES.forEach(function (t, i) {
+  var b = document.createElement('button'); b.type = 'button'; b.title = t[0]; b.setAttribute('aria-label', t[0]);
+  b.style.setProperty('--a', i ? t[1] : '#dcebfa'); b.style.setProperty('--b', t[2]); b.onclick = function () { chosen = true; theme(i); }; $('sw').appendChild(b);
+});
+
+// day and night
+function mode(m) { root.dataset.mode = m; $('tc').content = m === 'night' ? '#0b1626' : '#c3cfdd'; if (!chosen) theme(m === 'night' ? 2 : 0); }
+mode(root.dataset.mode);
+$('mode').onclick = function () { var m = root.dataset.mode === 'night' ? 'day' : 'night'; try { localStorage.setItem('site-mode', m); } catch (e) { /* ignore */ } mode(m); };
+function tick() { var d = new Date(); $('clock').textContent = d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); } tick(); setInterval(tick, 10000);
+
+// the room: a short scripted chat, no real people
+const CROWNS = [
+  ['#F6C79C', '#CF8547', '#9A5426', '#7A3F1A', '#FFE9D2'],
+  ['#FFFFFF', '#C3CEDC', '#8796AC', '#66758C', '#4F8DF5'],
+  ['#FFEFA3', '#FFC42E', '#EE9309', '#B86A00', '#E8334A'],
+  ['#D9B8FF', '#9B5CF6', '#5B2BD0', '#4319A8', '#7DF3FF'],
+];
+const crownUrl = (level) => {
+  const i = Math.min(4, Math.max(1, level)) - 1, [hi, mid, lo, line, gem] = CROWNS[i];
+  const tip = (x, y, r) => `<circle cx='${x}' cy='${y}' r='${r}' fill='${i === 3 ? gem : 'url(#g)'}' stroke='${line}' stroke-width='1.2'/>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${hi}'/><stop offset='.5' stop-color='${mid}'/><stop offset='1' stop-color='${lo}'/></linearGradient></defs>`
+    + `<path d='M7 21.5L3.6 8.6Q8.5 14.6 12 13.4Q15.6 12 18 5.2Q20.4 12 24 13.4Q27.5 14.6 32.4 8.6L29 21.5Z' fill='url(#g)' stroke='${line}' stroke-width='1.4' stroke-linejoin='round'/>`
+    + `<rect x='6.4' y='21' width='23.2' height='5' rx='2' fill='url(#g)' stroke='${line}' stroke-width='1.4'/>`
+    + tip(3.6, 7.6, 2.3) + tip(18, 4, 2.8) + tip(32.4, 7.6, 2.3)
+    + `<path d='M18 13.6L20.8 17L18 20.4L15.2 17Z' fill='${gem}' stroke='${line}' stroke-width='.7'/></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+};
+var P = { maya_k: ['#1F3FA8', 2], leo_93: ['#1A1A1A', 0], sam_dj: ['#2E7D1E', 1], dana_x: ['#6A1FA8', 4], omid: ['#C45A14', 3], lucia: ['#A03468', 0] };
+Object.keys(P).sort(function (a) { return a === 'sam_dj' ? -1 : 0; }).forEach(function (n) {
+  $('who').insertAdjacentHTML('beforeend', '<li style="color:' + P[n][0] + '">' + (n === 'sam_dj' ? '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>' : '<span></span>') + n + (P[n][1] ? '<img alt="" src="' + crownUrl(P[n][1]).replace(/'/g, '%27') + '">' : '') + '</li>');
+});
+var SAY = [['maya_k', 'hey everyone, who is up for some music?', ''], ['leo_93', 'welcome back maya', '1f44b'], ['sam_dj', 'taking the mic, give me a second', ''], ['', 'omid has joined the room.', ''], ['omid', 'salam!', '1f600'],
+  ['dana_x', 'sam play the one from last night', '1f60d'], ['lucia', 'hola, first time here', ''], ['maya_k', 'come in lucia, sit anywhere', '1f602'], ['leo_93', 'ludo after this song?', ''], ['omid', 'only if I get red', '1f60e'], ['sam_dj', 'ok, mic is free', '1f44d']], at = 0;
+function say() {
+  var m = SAY[at++ % SAY.length], c = $('chat'), img = m[2] ? '<img alt="" src="web/emoji/' + m[2] + '.webp">' : '';
+  c.insertAdjacentHTML('beforeend', m[0] ? '<div><b style="color:' + P[m[0]][0] + '">' + m[0] + ':</b> ' + m[1] + img + '</div>' : '<div class="j">' + m[1] + '</div>');
+  while (c.children.length > 14) c.firstChild.remove();
+}
+for (var i = 0; i < 7; i++) say();
+if (!still) setInterval(function () { if (!document.hidden) say(); }, 3200);
+
+['1f600', '1f602', '1f60d', '1f973', '1f60e', '1f622', '1f631', '1f917', '1f634', '1f44d', '1f525', '1f389', '1f618', '1f3b6'].forEach(function (e) { $('sm').insertAdjacentHTML('beforeend', '<img loading="lazy" alt="" src="web/emoji/' + e + '.webp">'); });
+for (i = 0; i < 30; i++) $('lv').insertAdjacentHTML('beforeend', '<i style="--n:' + i * 7 % 30 + ';--h:' + (.15 + .7 * Math.abs(Math.sin(i * 1.7))).toFixed(2) + '"></i>');
+
 </script>
 </body>
 </html>

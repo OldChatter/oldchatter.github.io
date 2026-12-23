@@ -8,6 +8,7 @@ var RTL = { fa: 1, ar: 1, ur: 1 };
 
 var T = {
   en: {
+    h1: "Come in, the mic is free.", mode: "Switch between day and night", try_t: "Try a theme",
     title: 'OldChatter', desc: 'OldChatter: voice and video chat rooms for Windows and Android.',
     nav_dl: 'Download', pill: 'Rooms are open right now', h1a: 'Talk. Show. ', h1b: 'Hang out.',
     lead: 'Voice and video chat rooms in the classic style. Take the mic, switch on your webcam, and whisper to a friend.',
@@ -34,6 +35,7 @@ var T = {
     game_tag: 'Games', game_h2: 'Play together, right in the room', game_sub: 'Two multiplayer games, built into the Windows app.', g1t: 'Ludo', g1p: 'The classic race game for up to 4 players. Roll the dice and bring all your pieces home first.', g2t: 'Backgammon', g2p: 'Two players, one board. Roll, move, and bear off before your opponent does.', game_note: 'A room admin starts a game from the Games menu. Everyone in the room can join in or just watch.'
   },
   fa: {
+    h1: "بیا تو، میکروفون آزاده.", mode: "تغییر بین روز و شب", try_t: "یه تم امتحان کن",
     desc: 'اولدچتر: اتاق‌های گفتگوی صوتی و تصویری برای ویندوز و اندروید.',
     nav_dl: 'دانلود', pill: 'اتاق‌ها همین حالا باز هستند', h1a: 'حرف بزن. نشون بده. ', h1b: 'خوش بگذرون.',
     lead: 'اتاق‌های گفتگوی صوتی و تصویری به سبک کلاسیک. میکروفون رو بگیر، وب‌کمت رو روشن کن و آروم به یه دوست پیام بده.',
@@ -60,6 +62,7 @@ var T = {
     game_tag: 'بازی‌ها', game_h2: 'همین‌جا توی اتاق با هم بازی کنید', game_sub: 'دو بازی چندنفره، داخل برنامه‌ی ویندوز.', g1t: 'منچ', g1p: 'بازی کلاسیک مسابقه‌ای برای حداکثر ۴ نفر. تاس بریز و قبل از بقیه همه‌ی مهره‌هات رو به خونه برسون.', g2t: 'تخته‌نرد', g2p: 'دو بازیکن، یک تخته. تاس بریز، حرکت کن و قبل از حریف مهره‌هات رو از بازی خارج کن.', game_note: 'ادمین اتاق از منوی Games یه بازی رو شروع می‌کنه. همه‌ی اتاق می‌تونن وارد بازی بشن یا فقط تماشا کنن.'
   },
   ar: {
+    h1: "تفضّل بالدخول، الميكروفون متاح.", mode: "التبديل بين النهار والليل", try_t: "جرّب مظهرًا",
     desc: 'أولد تشاتر: غرف دردشة صوتية ومرئية لنظامي ويندوز وأندرويد.',
     nav_dl: 'تحميل', pill: 'الغرف مفتوحة الآن', h1a: 'تحدّث. أظهر. ', h1b: 'استمتع بوقتك.',
     lead: 'غرف دردشة صوتية ومرئية بالأسلوب الكلاسيكي. خذ الميكروفون، شغّل كاميرا الويب، وهمس لصديق.',
@@ -86,6 +89,7 @@ var T = {
     game_tag: 'ألعاب', game_h2: 'العبوا معًا داخل الغرفة', game_sub: 'لعبتان جماعيتان مدمجتان في تطبيق ويندوز.', g1t: 'لودو', g1p: 'لعبة السباق الكلاسيكية لما يصل إلى 4 لاعبين. ارمِ النرد وأوصل كل قطعك إلى البيت أولًا.', g2t: 'الطاولة (النرد)', g2p: 'لاعبان ولوحة واحدة. ارمِ النرد وحرّك وأخرج قطعك قبل خصمك.', game_note: 'يبدأ مشرف الغرفة لعبة من قائمة Games. يمكن لأي شخص في الغرفة الانضمام أو المشاهدة فقط.'
   },
   es: {
+    h1: "Pasa, el micro está libre.", mode: "Cambiar entre día y noche", try_t: "Prueba un tema",
     desc: 'OldChatter: salas de chat de voz y vídeo para Windows y Android.',
     nav_dl: 'Descargar', pill: 'Las salas están abiertas ahora mismo', h1a: 'Habla. Muestra. ', h1b: 'Pásalo bien.',
     lead: 'Salas de chat de voz y vídeo al estilo clásico. Toma el micrófono, enciende tu webcam y susurra a un amigo.',
@@ -112,6 +116,7 @@ var T = {
     game_tag: 'Juegos', game_h2: 'Jugad juntos, ahí mismo en la sala', game_sub: 'Dos juegos multijugador integrados en la app de Windows.', g1t: 'Parchís (Ludo)', g1p: 'El clásico juego de carreras para hasta 4 jugadores. Tira el dado y lleva todas tus fichas a casa primero.', g2t: 'Backgammon', g2p: 'Dos jugadores, un tablero. Tira, mueve y saca tus fichas antes que tu rival.', game_note: 'Un admin de la sala inicia una partida desde el menú Games. Todos en la sala pueden unirse o solo mirar.'
   },
   fr: {
+    h1: "Entrez, le micro est libre.", mode: "Basculer entre jour et nuit", try_t: "Essayez un thème",
     desc: 'OldChatter : salons de discussion vocaux et vidéo pour Windows et Android.',
     nav_dl: 'Télécharger', pill: 'Les salons sont ouverts en ce moment', h1a: 'Parlez. Montrez. ', h1b: 'Retrouvez-vous.',
     lead: 'Des salons de discussion vocaux et vidéo dans le style classique. Prenez le micro, allumez votre webcam et chuchotez à un ami.',
@@ -138,6 +143,7 @@ var T = {
     game_tag: 'Jeux', game_h2: 'Jouez ensemble, directement dans le salon', game_sub: 'Deux jeux multijoueurs intégrés à l’application Windows.', g1t: 'Ludo', g1p: 'Le jeu de course classique pour jusqu’à 4 joueurs. Lancez le dé et ramenez tous vos pions à la maison en premier.', g2t: 'Backgammon', g2p: 'Deux joueurs, un plateau. Lancez, déplacez et sortez vos pions avant votre adversaire.', game_note: 'Un admin du salon lance une partie depuis le menu Games. Tout le monde dans le salon peut participer ou simplement regarder.'
   },
   de: {
+    h1: "Komm rein, das Mikro ist frei.", mode: "Zwischen Tag und Nacht wechseln", try_t: "Design ausprobieren",
     desc: 'OldChatter: Sprach- und Video-Chaträume für Windows und Android.',
     nav_dl: 'Herunterladen', pill: 'Die Räume sind gerade geöffnet', h1a: 'Reden. Zeigen. ', h1b: 'Abhängen.',
     lead: 'Sprach- und Video-Chaträume im klassischen Stil. Nimm das Mikrofon, schalte deine Webcam ein und flüstere einem Freund etwas zu.',
@@ -164,6 +170,7 @@ var T = {
     game_tag: 'Spiele', game_h2: 'Spielt zusammen, direkt im Raum', game_sub: 'Zwei Multiplayer-Spiele, direkt in der Windows-App.', g1t: 'Ludo', g1p: 'Das klassische Rennspiel für bis zu 4 Spieler. Würfle und bring als Erster alle Figuren ins Ziel.', g2t: 'Backgammon', g2p: 'Zwei Spieler, ein Brett. Würfeln, ziehen und vor dem Gegner alle Steine auswürfeln.', game_note: 'Ein Raum-Admin startet ein Spiel im Menü Games. Alle im Raum können mitspielen oder nur zusehen.'
   },
   tr: {
+    h1: "İçeri gel, mikrofon boş.", mode: "Gündüz ve gece arasında geçiş yap", try_t: "Bir tema dene",
     desc: 'OldChatter: Windows ve Android için sesli ve görüntülü sohbet odaları.',
     nav_dl: 'İndir', pill: 'Odalar şu anda açık', h1a: 'Konuş. Göster. ', h1b: 'Keyfini çıkar.',
     lead: 'Klasik tarzda sesli ve görüntülü sohbet odaları. Mikrofonu al, web kameranı aç ve bir arkadaşına fısılda.',
@@ -190,6 +197,7 @@ var T = {
     game_tag: 'Oyunlar', game_h2: 'Odanın içinde birlikte oynayın', game_sub: 'Windows uygulamasına yerleşik iki çok oyunculu oyun.', g1t: 'Ludo', g1p: '4 oyuncuya kadar klasik yarış oyunu. Zarı at ve tüm taşlarını ilk sen eve götür.', g2t: 'Tavla', g2p: 'İki oyuncu, tek tahta. Zar at, taşları oyna ve rakibinden önce hepsini topla.', game_note: 'Oda yöneticisi Games menüsünden bir oyun başlatır. Odadaki herkes katılabilir ya da sadece izleyebilir.'
   },
   ru: {
+    h1: "Заходи, микрофон свободен.", mode: "Переключить день и ночь", try_t: "Попробуйте тему",
     desc: 'OldChatter: голосовые и видеочаты для Windows и Android.',
     nav_dl: 'Скачать', pill: 'Комнаты открыты прямо сейчас', h1a: 'Говори. Показывай. ', h1b: 'Общайся.',
     lead: 'Голосовые и видеокомнаты в классическом стиле. Бери микрофон, включай веб-камеру и шепни что-нибудь другу.',
@@ -216,6 +224,7 @@ var T = {
     game_tag: 'Игры', game_h2: 'Играйте вместе прямо в комнате', game_sub: 'Две многопользовательские игры, встроенные в приложение для Windows.', g1t: 'Лудо', g1p: 'Классическая гонка до 4 игроков. Бросай кубик и первым приведи все фишки домой.', g2t: 'Нарды', g2p: 'Два игрока, одна доска. Бросай кости, двигай фишки и выведи их раньше соперника.', game_note: 'Админ комнаты запускает игру из меню Games. Все в комнате могут присоединиться или просто смотреть.'
   },
   pt: {
+    h1: "Entre, o microfone está livre.", mode: "Alternar entre dia e noite", try_t: "Experimente um tema",
     desc: 'OldChatter: salas de bate-papo por voz e vídeo para Windows e Android.',
     nav_dl: 'Baixar', pill: 'As salas estão abertas agora', h1a: 'Fale. Mostre. ', h1b: 'Divirta-se.',
     lead: 'Salas de bate-papo por voz e vídeo no estilo clássico. Pegue o microfone, ligue a webcam e sussurre para um amigo.',
@@ -242,6 +251,7 @@ var T = {
     game_tag: 'Jogos', game_h2: 'Joguem juntos, ali mesmo na sala', game_sub: 'Dois jogos multijogador integrados ao app para Windows.', g1t: 'Ludo', g1p: 'O clássico jogo de corrida para até 4 jogadores. Jogue o dado e leve todas as suas peças para casa primeiro.', g2t: 'Gamão', g2p: 'Dois jogadores, um tabuleiro. Jogue, mova e retire suas peças antes do adversário.', game_note: 'Um admin da sala inicia um jogo pelo menu Games. Todos na sala podem entrar ou só assistir.'
   },
   hi: {
+    h1: "अंदर आइए, माइक खाली है।", mode: "दिन और रात के बीच बदलें", try_t: "कोई थीम आज़माएँ",
     desc: 'OldChatter: Windows और Android के लिए वॉइस और वीडियो चैट रूम।',
     nav_dl: 'डाउनलोड', pill: 'रूम अभी खुले हैं', h1a: 'बात करो। दिखाओ। ', h1b: 'मिलकर मज़े करो।',
     lead: 'क्लासिक अंदाज़ में वॉइस और वीडियो चैट रूम। माइक लो, वेबकैम चालू करो और किसी दोस्त को चुपके से कुछ कहो।',
@@ -268,6 +278,7 @@ var T = {
     game_tag: 'खेल', game_h2: 'कमरे में ही साथ मिलकर खेलें', game_sub: 'Windows ऐप में जुड़े दो मल्टीप्लेयर खेल।', g1t: 'लूडो', g1p: '4 खिलाड़ियों तक के लिए क्लासिक रेस वाला खेल। पासा फेंकें और सबसे पहले अपनी सारी गोटियाँ घर पहुँचाएँ।', g2t: 'बैकगैमन', g2p: 'दो खिलाड़ी, एक बोर्ड। पासा फेंकें, चलें और विरोधी से पहले अपनी गोटियाँ बाहर निकालें।', game_note: 'कमरे का व्यवस्थापक Games मेन्यू से खेल शुरू करता है। कमरे में हर कोई शामिल हो सकता है या बस देख सकता है।'
   },
   ur: {
+    h1: "اندر آئیں، مائیک خالی ہے۔", mode: "دن اور رات کے درمیان بدلیں", try_t: "کوئی تھیم آزمائیں",
     desc: 'OldChatter: Windows اور Android کے لیے وائس اور ویڈیو چیٹ رومز۔',
     nav_dl: 'ڈاؤن لوڈ', pill: 'رومز ابھی کھلے ہیں', h1a: 'بات کریں۔ دکھائیں۔ ', h1b: 'مل کر لطف اٹھائیں۔',
     lead: 'کلاسک انداز میں وائس اور ویڈیو چیٹ رومز۔ مائیک لیں، ویب کیم آن کریں اور کسی دوست سے چپکے سے کچھ کہیں۔',
@@ -294,6 +305,7 @@ var T = {
     game_tag: 'کھیل', game_h2: 'کمرے میں ہی مل کر کھیلیں', game_sub: 'Windows ایپ میں شامل دو ملٹی پلیئر کھیل۔', g1t: 'لوڈو', g1p: '4 کھلاڑیوں تک کے لیے کلاسک ریس والا کھیل۔ پانسہ پھینکیں اور سب سے پہلے اپنی ساری گوٹیں گھر پہنچائیں۔', g2t: 'بیک گیمن', g2p: 'دو کھلاڑی، ایک بورڈ۔ پانسہ پھینکیں، چلیں اور مخالف سے پہلے اپنی گوٹیں باہر نکالیں۔', game_note: 'کمرے کا منتظم Games مینو سے کھیل شروع کرتا ہے۔ کمرے میں ہر کوئی شامل ہو سکتا ہے یا بس دیکھ سکتا ہے۔'
   },
   zh: {
+    h1: "进来吧，麦克风空着。", mode: "切换白天和夜晚", try_t: "试试主题",
     desc: 'OldChatter:适用于 Windows 和 Android 的语音和视频聊天室。',
     nav_dl: '下载', pill: '聊天室现已开放', h1a: '聊天。展示。 ', h1b: '尽情相聚。',
     lead: '经典风格的语音和视频聊天室。拿起麦克风，打开摄像头，还可以悄悄对朋友说句话。',
